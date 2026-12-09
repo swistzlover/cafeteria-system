@@ -21,7 +21,12 @@ public partial class MainForm : Form
 
     private void MainForm_Load(object sender, EventArgs e) => ShowView(dashboardView, btnDashboard);
 
-    private void btnDashboard_Click(object sender, EventArgs e) => ShowView(dashboardView, btnDashboard);
+    // FR-013: opening the Dashboard re-reads both databases, so changes made in the other screens show up.
+    private async void btnDashboard_Click(object sender, EventArgs e)
+    {
+        ShowView(dashboardView, btnDashboard);
+        await dashboardView.RefreshDataAsync();
+    }
 
     private void btnMenu_Click(object sender, EventArgs e) => ShowView(menuView, btnMenu);
 

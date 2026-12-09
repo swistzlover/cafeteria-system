@@ -26,7 +26,7 @@ CREATE TABLE dbo.Categories (
 CREATE TABLE dbo.MenuItems (
     MenuItemId INT IDENTITY(1,1) PRIMARY KEY,
     Name       NVARCHAR(100) NOT NULL,
-    Price      DECIMAL(8,2)  NOT NULL CHECK (Price >= 0),
+    Price      DECIMAL(8,2)  NOT NULL CHECK (Price > 0),
     CategoryId INT           NOT NULL REFERENCES dbo.Categories(CategoryId)
 );
 GO

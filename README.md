@@ -40,18 +40,19 @@ Both scripts are **reset scripts**: running them again wipes that database's dat
 
 Open `CafeteriaSystem.sln` in Visual Studio and press F5.
 
-The Dashboard opens first and shows a **Setup check**. When both lines say `connected`, your PC is ready:
+The Dashboard opens first. With fresh sample data, your PC is ready when it shows:
 
 ```
-SQL Server: connected, 8 menu items
-MongoDB: connected, 6 suggestions
+Menu items: 8
+Suggestions: 6
 ```
 
-If a line says `NOT ready`, the message after it says why. Common causes:
+If a total says `Unavailable`, the red line at the bottom of the Dashboard says why. Common causes:
 
-- `SQL Server: NOT ready ... network-related` means SQL Server Express is not installed or its instance is not named `SQLEXPRESS`. See "Different server name" below.
+- `SQL Server: ... network-related` means SQL Server Express is not installed or its instance is not named `SQLEXPRESS`. See "Different server name" below.
 - `Invalid object name 'dbo.MenuItems'` means `setup.sql` was not run yet.
-- `MongoDB: NOT ready ... timeout` means the MongoDB service is not running.
+- `MongoDB: ... timeout` means the MongoDB service is not running.
+- `Suggestions: 0` (not Unavailable) means MongoDB works but `seed-mongo.js` was not run yet.
 
 ### Different server name
 
@@ -64,6 +65,18 @@ setx CAFETERIA_MONGO_URI "mongodb://localhost:27017"
 
 Never put a password in the code or in this repo.
 
+### If SQL Server Express will not install: use LocalDB
+
+SQL Server Express setup can fail with error 1706 ("Microsoft ODBC Driver 17 for SQL Server cannot be found") on a PC that already has a newer ODBC Driver 17. LocalDB is a small SQL Server that comes with Visual Studio and works with this app unchanged. Check for it with `sqllocaldb info`; if it lists `MSSQLLocalDB`:
+
+```powershell
+sqllocaldb start MSSQLLocalDB
+sqlcmd -S "(localdb)\MSSQLLocalDB" -E -i database\setup.sql
+setx CAFETERIA_SQL_CONNECTION_STRING "Server=(localdb)\MSSQLLocalDB;Database=cafeteria_db;Integrated Security=True;TrustServerCertificate=True"
+```
+
+Restart Visual Studio after `setx`. In SSMS, connect to `(localdb)\MSSQLLocalDB` instead of `.\SQLEXPRESS`.
+
 ## Folder layout
 
 ```
@@ -71,14 +84,19 @@ database/
   setup.sql            SQL Server tables and sample menu
   seed-mongo.js        MongoDB sample suggestions
 src/CafeteriaSystem/
-  MainForm.cs          sidebar navigation and Exit
+  MainForm.cs          sidebar navigation and Exit (FR-014)
   Views/
-    DashboardView.cs   totals from both databases (now: setup check only)
-    MenuView.cs        menu CRUD, SQL Server
-    SuggestionsView.cs suggestion CRUD, MongoDB
+    DashboardView.cs   totals, items per category, newest 5 (FR-009 to FR-013)
+    MenuView.cs        menu add/view/update/delete and validation (FR-001 to FR-004)
+    SuggestionsView.cs suggestion add/view/update/delete and validation (FR-005 to FR-008)
   Database/
-    SqlDatabase.cs     ADO.NET connection; menu CRUD methods go here
-    MongoDatabase.cs   MongoDB connection; suggestion CRUD methods go here
+    SqlDatabase.cs     ADO.NET: SQL Server queries
+    MongoDatabase.cs   MongoDB driver: collection operations
+  Models/
+    MenuModels.cs      MenuItem, Category, CategoryCount
+    SuggestionModels.cs  Suggestion document and its optional nested details
+docs/
+  requirements.md      FR-001 to FR-014 and the 23 planned tests
 ```
 
 ## Working together without breaking each other's work

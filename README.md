@@ -14,21 +14,9 @@ The two databases are separate on purpose. They never sync, and a suggestion doe
 
 ## How it works
 
-```
-                    ┌──────────────── MainForm (sidebar) ────────────────┐
-                    │  Dashboard     Menu Catalog     Diner Suggestions  │  Exit asks Yes/No
-                    └─────┬──────────────┬─────────────────┬─────────────┘
-                          │              │                 │
-                  reads both       ADO.NET CRUD      MongoDB driver CRUD
-                          │              │                 │
-              ┌───────────┴───┐   ┌──────┴──────┐   ┌──────┴───────────┐
-              │ SqlDatabase   │◄──┤ MenuView    │   │ SuggestionsView  │
-              │ MongoDatabase │   └─────────────┘   └──────────────────┘
-              └──┬─────────┬──┘
-                 │         │
-     SQL Server cafeteria_db        MongoDB cafeteria_db
-     Categories 1 ── * MenuItems    suggestions (optional nested "details")
-```
+![How the Cafeteria System works: the app's three screens, the two code files that talk to the databases, SQL Server with fixed columns, MongoDB with optional fields, and the four steps of one delete](docs/images/how-it-works.png)
+
+Read it top to bottom: a person clicks a screen in the app, the screen calls one of two code files, and each code file talks to its own database. The strip at the bottom follows one click (deleting a menu item) all the way through.
 
 ### The code, top to bottom
 

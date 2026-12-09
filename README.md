@@ -139,6 +139,14 @@ Split the 24 tests 3 per member, and put each tester's name in "Tested by".
 
 Before exporting to PDF, right-click the Table of Contents and choose **Update Field**, then **Update entire table**, because the pasted pictures move the page numbers. Submit the PDF and keep the .docx as well.
 
+## 0. Get access (once per person)
+
+This repo is private. Without access, the link shows "404 Not Found".
+
+1. Make a free GitHub account if you do not have one, and send your username to the repo owner.
+2. The owner adds you under the repo's **Settings > Collaborators > Add people**.
+3. Accept the invite from your email or your GitHub notifications.
+
 ## 1. Install (once per PC, takes 1 to 2 hours, do it before the group meets)
 
 All free.
@@ -151,21 +159,27 @@ All free.
 
 ## 2. Get the code
 
+In PowerShell, in the folder where you want the project:
+
 ```powershell
-git clone <repo URL>
+git clone https://github.com/swistzlover/cafeteria-system.git
 cd cafeteria-system
 ```
+
+The first time, Git opens a window asking you to sign in to GitHub. Sign in with the account that accepted the invite.
 
 ## 3. Create the databases (once per PC, and again whenever you want to reset the data)
 
 Both scripts are **reset scripts**: running them again wipes that database's data and puts the samples back.
 
-- **SQL Server:** open `database/setup.sql` in SSMS (connect to `.\SQLEXPRESS` with Windows Authentication) and press Execute. It should list 8 menu items.
+- **SQL Server:** open SSMS. Server name `.\SQLEXPRESS`, Authentication **Windows Authentication**, and tick **Trust server certificate** (newer SSMS versions refuse to connect without it). Click Connect, then **File > Open > File** and pick `database/setup.sql`, then press Execute. It should list 8 menu items.
 - **MongoDB:** open Compass, connect to `mongodb://localhost:27017`, open the `_MONGOSH` tab at the bottom, paste all of `database/seed-mongo.js`, press Enter. It should print `suggestions in cafeteria_db: 6`.
 
 ## 4. Run
 
 Open `CafeteriaSystem.sln` in Visual Studio and press F5.
+
+The first F5 needs internet: Visual Studio downloads the two database libraries (Microsoft.Data.SqlClient and MongoDB.Driver), so it takes a minute. After that it runs offline.
 
 The Dashboard opens first. With fresh sample data, your PC is ready when it shows:
 
@@ -194,7 +208,11 @@ Never put a password in the code or in this repo.
 
 ### If SQL Server Express will not install: use LocalDB
 
-SQL Server Express setup can fail with error 1706 ("Microsoft ODBC Driver 17 for SQL Server cannot be found") on a PC that already has a newer ODBC Driver 17. LocalDB is a small SQL Server that comes with Visual Studio and works with this app unchanged. Check for it with `sqllocaldb info`; if it lists `MSSQLLocalDB`:
+SQL Server Express setup can fail with error 1706 ("Microsoft ODBC Driver 17 for SQL Server cannot be found") on a PC that already has a newer ODBC Driver 17. LocalDB is a small SQL Server that comes with Visual Studio and works with this app unchanged. Check for it with `sqllocaldb info`.
+
+If that prints nothing or "not recognized", install it: open **Visual Studio Installer**, click **Modify**, go to **Individual components**, tick **SQL Server Express LocalDB**, and click Modify again. Then open a new PowerShell window.
+
+Once `sqllocaldb info` lists `MSSQLLocalDB`, run these from inside the `cafeteria-system` folder:
 
 ```powershell
 sqllocaldb start MSSQLLocalDB

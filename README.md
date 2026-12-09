@@ -12,6 +12,145 @@ A Windows Forms app with three screens:
 
 The two databases are separate on purpose. They never sync, and a suggestion does not point to a menu item.
 
+## How it works
+
+```
+                    ┌──────────────── MainForm (sidebar) ────────────────┐
+                    │  Dashboard     Menu Catalog     Diner Suggestions  │  Exit asks Yes/No
+                    └─────┬──────────────┬─────────────────┬─────────────┘
+                          │              │                 │
+                  reads both       ADO.NET CRUD      MongoDB driver CRUD
+                          │              │                 │
+              ┌───────────┴───┐   ┌──────┴──────┐   ┌──────┴───────────┐
+              │ SqlDatabase   │◄──┤ MenuView    │   │ SuggestionsView  │
+              │ MongoDatabase │   └─────────────┘   └──────────────────┘
+              └──┬─────────┬──┘
+                 │         │
+     SQL Server cafeteria_db        MongoDB cafeteria_db
+     Categories 1 ── * MenuItems    suggestions (optional nested "details")
+```
+
+### The code, top to bottom
+
+**Main window (`MainForm.cs`).** Each screen is created once and reused, so text typed into a screen is still there when you come back. One closing handler covers both the Exit button and the window's X button:
+
+```csharp
+private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
+{
+    var answer = MessageBox.Show("Exit the Cafeteria System?", "Exit",
+        MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+    if (answer == DialogResult.No)
+        e.Cancel = true;
+}
+```
+
+**Menu Catalog screen (`Views/MenuView.cs`).** Each button's event handler checks the input first, then calls the database:
+
+```csharp
+private void btnDelete_Click(object sender, EventArgs e)
+{
+    if (selected is null) { ShowError("Select a menu item in the list first."); return; }
+    var answer = MessageBox.Show($"Delete \"{selected.Name}\" (ID {selected.MenuItemId})?\nThis cannot be undone.",
+        "Confirm delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+    if (answer != DialogResult.Yes) { ShowInfo("Delete cancelled. Nothing was changed."); return; }
+    var item = selected;
+    RunWrite(() => SqlDatabase.DeleteMenuItem(item.MenuItemId), $"Deleted \"{item.Name}\".");
+}
+```
+
+`TryReadFields` checks the name (1 to 100 characters), the price (0.01 to 9,999.99, at most 2 decimals) and that a category is chosen. On the first problem it shows a red message and nothing is saved. After every successful change, the grid reloads from the database so it shows what is really stored.
+
+**SQL Server (`Database/SqlDatabase.cs`, ADO.NET).** Every value goes in as a typed parameter, never pasted into the SQL text, so user input cannot change the query:
+
+```csharp
+internal static int AddMenuItem(string name, decimal price, int categoryId)
+{
+    using var connection = OpenConnection();
+    using var command = new SqlCommand(
+        "INSERT INTO dbo.MenuItems (Name, Price, CategoryId) VALUES (@Name, @Price, @CategoryId);", connection);
+    AddMenuItemParameters(command, name, price, categoryId);
+    return command.ExecuteNonQuery();
+}
+
+internal static int CountMenuItems()   // Dashboard: ExecuteScalar
+{
+    using var connection = OpenConnection();
+    using var command = new SqlCommand("SELECT COUNT(*) FROM dbo.MenuItems;", connection);
+    return (int)command.ExecuteScalar();
+}
+```
+
+Read uses `ExecuteReader` with a JOIN to get the category name. Update and Delete filter `WHERE MenuItemId = @MenuItemId`, so only the selected row changes. Items per category uses `LEFT JOIN ... GROUP BY`, so Desserts shows 0 instead of disappearing.
+
+**MongoDB (`Database/MongoDatabase.cs`, official driver).** Update and delete always filter by the full ObjectId:
+
+```csharp
+internal static bool UpdateSuggestion(ObjectId id, string subject, string message, SuggestionDetails? details)
+{
+    var update = Builders<Suggestion>.Update.Set(s => s.Subject, subject).Set(s => s.Message, message);
+    update = details is null ? update.Unset(s => s.Details) : update.Set(s => s.Details, details);
+    return suggestions.Value.UpdateOne(s => s.Id == id, update).MatchedCount == 1;
+}
+
+internal static List<Suggestion> GetNewestSuggestions(int limit) =>   // Dashboard: newest 5
+    suggestions.Value.Find(FilterDefinition<Suggestion>.Empty)
+        .SortByDescending(s => s.CreatedAt).Limit(limit).ToList();
+```
+
+**The document model (`Models/SuggestionModels.cs`).** `[BsonIgnoreIfNull]` leaves an empty field out of the stored document. A suggestion with no rating, tags or meal time has no `details` field at all: documents in one collection do not need the same fields.
+
+**Dashboard (`Views/DashboardView.cs`).** Reads both databases at the same time, off the main thread, so the window does not freeze. If one database is down, its total shows `Unavailable` (not 0) and the other keeps showing its data.
+
+## Rubric check
+
+**Event-Driven Programming**
+
+| Criterion (points) | Where it is covered | Proven by |
+|---|---|---|
+| Windows Forms interface (10) | Sidebar, 3 screens, labelled fields, grids | Section 4 screenshots |
+| Event handlers (20) | Click, CellClick, Load and FormClosing handlers; grids reload after every change; Dashboard re-reads on open | TC-022, TC-023 |
+| ADO.NET connectivity (20) | SqlConnection, typed parameters, `ExecuteReader`, `ExecuteScalar` | TC-002, TC-018 |
+| CRUD operations (40) | Add, view, update, delete by MenuItemId | TC-001 to TC-004 |
+| Validation and error handling (10) | Field checks, Yes/No confirmation, red messages, `Unavailable` | TC-005 to TC-009, TC-024 |
+
+**Application Development**
+
+| Criterion (points) | Where it is covered |
+|---|---|
+| Functional requirements (30) | 14 requirements with measurable acceptance criteria (document Section 3) |
+| Test scenarios and test cases (30) | 24 test cases (20 required), including invalid input, cancel, empty data and a database being down. The score depends on honest results recorded on testing day |
+| Requirements traceability (30) | Every requirement mapped to its control, handler, database operation and tests (Section 8) |
+| Documentation (10) | One editable .docx, this README, setup scripts |
+
+**Advanced Database**
+
+| Criterion (points) | Where it is covered | Proven by |
+|---|---|---|
+| Collection and document design (20) | Field and type table, optional nested `details`, ObjectId (Section 6) | TC-010, TC-011 |
+| MongoDB CRUD (60) | InsertOne, Find, UpdateOne with `$set`/`$unset`, DeleteOne by `_id`, checked with `findOne` in Compass | TC-010 to TC-017 |
+| Application integration (20) | Suggestions grid, Dashboard total and newest 5 | TC-012, TC-019, TC-021 |
+
+**Instructor rules:** WinForms with ADO.NET and the official MongoDB driver; one editable document plus setup scripts and source; no passwords anywhere (Windows sign-in, local MongoDB); at least 20 test cases (24); untested cases stay `Not Executed`, and no `Pass` results are copied from the sample; the document follows the required demonstration order.
+
+## Testing day and the project document
+
+The document to submit is `docs/Cafeteria_Menu_Diner_Suggestions_Project.docx`, built from the instructor's template. Everything still to fill in is **highlighted yellow**: the 8 member names on the cover, 3 interface screenshots (Section 4), and for each test case its screenshots, Actual result, and Tested by / date.
+
+For each test:
+
+1. If an earlier test changed data, reset first (`setup.sql` in SSMS, `seed-mongo.js` in Compass), then click View in the app.
+2. Follow the Steps. Paste each screenshot over its yellow line.
+3. Write what actually happened, and set Status to `Pass` or `Fail`. An honest Fail is fine.
+4. Remove the yellow highlight from what you filled in.
+
+Split the 24 tests 3 per member, and put each tester's name in "Tested by".
+
+- **TC-018 deletes every menu item on purpose.** Run `setup.sql` right after it.
+- **TC-024 stops the MongoDB service**, which needs an administrator account. If that is not possible, leave it `Not Executed`.
+- **Do not change the code on testing day.** The document contains a copy of the code, and that copy does not update itself.
+
+Before exporting to PDF, right-click the Table of Contents and choose **Update Field**, then **Update entire table**, because the pasted pictures move the page numbers. Submit the PDF and keep the .docx as well.
+
 ## 1. Install (once per PC, takes 1 to 2 hours, do it before the group meets)
 
 All free.
@@ -96,7 +235,8 @@ src/CafeteriaSystem/
     MenuModels.cs      MenuItem, Category, CategoryCount
     SuggestionModels.cs  Suggestion document and its optional nested details
 docs/
-  requirements.md      FR-001 to FR-014 and the 23 planned tests
+  requirements.md      FR-001 to FR-014 and the planned tests
+  Cafeteria_Menu_Diner_Suggestions_Project.docx   the project document to submit (24 test cases)
 ```
 
 ## Working together without breaking each other's work

@@ -95,7 +95,7 @@ internal static List<Suggestion> GetNewestSuggestions(int limit) =>   // Dashboa
 
 | Criterion (points) | Where it is covered | Proven by |
 |---|---|---|
-| Windows Forms interface (10) | Sidebar, 3 screens, labelled fields, grids | Section 4 screenshots |
+| Windows Forms interface (10) | Top bar tabs, 3 screens, labelled fields, grids | Section 4 screenshots |
 | Event handlers (20) | Click, CellClick, Load and FormClosing handlers; grids reload after every change; Dashboard re-reads on open | TC-022, TC-023 |
 | ADO.NET connectivity (20) | SqlConnection, typed parameters, `ExecuteReader`, `ExecuteScalar` | TC-002, TC-018 |
 | CRUD operations (40) | Add, view, update, delete by MenuItemId | TC-001 to TC-004 |
@@ -181,19 +181,19 @@ Open `CafeteriaSystem.sln` in Visual Studio and press F5.
 
 The first F5 needs internet: Visual Studio downloads the two database libraries (Microsoft.Data.SqlClient and MongoDB.Driver), so it takes a minute. After that it runs offline.
 
-The Dashboard opens first. With fresh sample data, your PC is ready when it shows:
+The Dashboard opens first. With fresh sample data, your PC is ready when its two tiles show:
 
 ```
-Menu items: 8
-Suggestions: 6
+Menu items · SQL Server     8
+Suggestions · MongoDB       6
 ```
 
-If a total says `Unavailable`, the red line at the bottom of the Dashboard says why. Common causes:
+If a tile says `Unavailable` in red, the red line at the bottom of the Dashboard says why. Common causes:
 
 - `SQL Server: ... network-related` means SQL Server Express is not installed or its instance is not named `SQLEXPRESS`. See "Different server name" below.
 - `Invalid object name 'dbo.MenuItems'` means `setup.sql` was not run yet.
 - `MongoDB: ... timeout` means the MongoDB service is not running.
-- `Suggestions: 0` (not Unavailable) means MongoDB works but `seed-mongo.js` was not run yet.
+- Suggestions `0` (not Unavailable) means MongoDB works but `seed-mongo.js` was not run yet.
 
 ### Different server name
 
@@ -229,7 +229,7 @@ database/
   setup.sql            SQL Server tables and sample menu
   seed-mongo.js        MongoDB sample suggestions
 src/CafeteriaSystem/
-  MainForm.cs          sidebar navigation and Exit (FR-014)
+  MainForm.cs          top bar navigation and Exit (FR-014)
   Views/
     DashboardView.cs   totals, items per category, newest 5 (FR-009 to FR-013)
     MenuView.cs        menu add/view/update/delete and validation (FR-001 to FR-004)

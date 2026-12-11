@@ -1,4 +1,4 @@
-﻿namespace CafeteriaSystem.Views;
+namespace CafeteriaSystem.Views;
 
 partial class DashboardView
 {
@@ -31,169 +31,221 @@ partial class DashboardView
         lblTitle = new Label();
         lblSubtitle = new Label();
         btnRefresh = new Button();
-        grpTotals = new GroupBox();
-        lblSuggestionTotal = new Label();
+        pnlMenuTile = new Card();
+        lblMenuCaption = new Label();
         lblMenuTotal = new Label();
-        grpCategories = new GroupBox();
-        dgvCategories = new DataGridView();
-        grpNewest = new GroupBox();
+        pnlSuggestionTile = new Card();
+        lblSuggestionCaption = new Label();
+        lblSuggestionTotal = new Label();
+        pnlNewest = new Card();
+        lblNewestTitle = new Label();
         dgvNewest = new DataGridView();
+        pnlCategories = new Card();
+        lblCategoriesTitle = new Label();
+        dgvCategories = new DataGridView();
         lblStatus = new Label();
-        grpTotals.SuspendLayout();
-        grpCategories.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)dgvCategories).BeginInit();
-        grpNewest.SuspendLayout();
+        pnlMenuTile.SuspendLayout();
+        pnlSuggestionTile.SuspendLayout();
+        pnlNewest.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)dgvNewest).BeginInit();
+        pnlCategories.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)dgvCategories).BeginInit();
         SuspendLayout();
+        //
+        // lblSubtitle (small source line above the title)
+        //
+        lblSubtitle.AutoSize = true;
+        lblSubtitle.Font = new Font("Segoe UI Semibold", 8.25F);
+        lblSubtitle.ForeColor = Color.FromArgb(95, 107, 122);
+        lblSubtitle.Location = new Point(32, 20);
+        lblSubtitle.Name = "lblSubtitle";
+        lblSubtitle.TabIndex = 0;
+        lblSubtitle.Text = "SQL SERVER + MONGODB  ·  read only";
         //
         // lblTitle
         //
         lblTitle.AutoSize = true;
-        lblTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
-        lblTitle.Location = new Point(24, 20);
+        lblTitle.Font = new Font("Bahnschrift SemiBold", 22F);
+        lblTitle.ForeColor = Color.FromArgb(28, 36, 48);
+        lblTitle.Location = new Point(28, 36);
         lblTitle.Name = "lblTitle";
-        lblTitle.Size = new Size(166, 37);
-        lblTitle.TabIndex = 0;
+        lblTitle.TabIndex = 1;
         lblTitle.Text = "Dashboard";
-        //
-        // lblSubtitle
-        //
-        lblSubtitle.AutoSize = true;
-        lblSubtitle.ForeColor = Color.DimGray;
-        lblSubtitle.Location = new Point(28, 60);
-        lblSubtitle.Name = "lblSubtitle";
-        lblSubtitle.Size = new Size(230, 15);
-        lblSubtitle.TabIndex = 1;
-        lblSubtitle.Text = "Live totals from SQL Server and MongoDB";
         //
         // btnRefresh
         //
         btnRefresh.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnRefresh.Location = new Point(700, 28);
+        btnRefresh.Location = new Point(968, 40);
         btnRefresh.Name = "btnRefresh";
-        btnRefresh.Size = new Size(128, 32);
+        btnRefresh.Size = new Size(100, 32);
         btnRefresh.TabIndex = 2;
         btnRefresh.Text = "Refresh";
-        btnRefresh.UseVisualStyleBackColor = true;
         btnRefresh.Click += btnRefresh_Click;
         //
-        // grpTotals
+        // pnlMenuTile
         //
-        grpTotals.Controls.Add(lblSuggestionTotal);
-        grpTotals.Controls.Add(lblMenuTotal);
-        grpTotals.Location = new Point(28, 90);
-        grpTotals.Name = "grpTotals";
-        grpTotals.Size = new Size(300, 180);
-        grpTotals.TabIndex = 3;
-        grpTotals.TabStop = false;
-        grpTotals.Text = "Record totals";
+        pnlMenuTile.Controls.Add(lblMenuTotal);
+        pnlMenuTile.Controls.Add(lblMenuCaption);
+        pnlMenuTile.Location = new Point(32, 88);
+        pnlMenuTile.Name = "pnlMenuTile";
+        pnlMenuTile.Size = new Size(318, 108);
+        pnlMenuTile.TabIndex = 3;
         //
-        // lblSuggestionTotal
+        // lblMenuCaption
         //
-        lblSuggestionTotal.AutoSize = true;
-        lblSuggestionTotal.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-        lblSuggestionTotal.Location = new Point(16, 100);
-        lblSuggestionTotal.Name = "lblSuggestionTotal";
-        lblSuggestionTotal.Size = new Size(140, 25);
-        lblSuggestionTotal.TabIndex = 1;
-        lblSuggestionTotal.Text = "Suggestions: ...";
+        lblMenuCaption.AutoSize = true;
+        lblMenuCaption.Font = new Font("Segoe UI Semibold", 9F);
+        lblMenuCaption.ForeColor = Color.FromArgb(95, 107, 122);
+        lblMenuCaption.Location = new Point(20, 16);
+        lblMenuCaption.Name = "lblMenuCaption";
+        lblMenuCaption.TabIndex = 0;
+        lblMenuCaption.Text = "Menu items  ·  SQL Server";
         //
         // lblMenuTotal
         //
         lblMenuTotal.AutoSize = true;
-        lblMenuTotal.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-        lblMenuTotal.Location = new Point(16, 44);
+        lblMenuTotal.Font = new Font("Bahnschrift SemiBold", 30F);
+        lblMenuTotal.ForeColor = Color.FromArgb(28, 36, 48);
+        lblMenuTotal.Location = new Point(16, 40);
         lblMenuTotal.Name = "lblMenuTotal";
-        lblMenuTotal.Size = new Size(140, 25);
-        lblMenuTotal.TabIndex = 0;
-        lblMenuTotal.Text = "Menu items: ...";
+        lblMenuTotal.TabIndex = 1;
+        lblMenuTotal.Text = "...";
         //
-        // grpCategories
+        // pnlSuggestionTile
         //
-        grpCategories.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        grpCategories.Controls.Add(dgvCategories);
-        grpCategories.Location = new Point(344, 90);
-        grpCategories.Name = "grpCategories";
-        grpCategories.Size = new Size(484, 180);
-        grpCategories.TabIndex = 4;
-        grpCategories.TabStop = false;
-        grpCategories.Text = "Menu items per category";
+        pnlSuggestionTile.Controls.Add(lblSuggestionTotal);
+        pnlSuggestionTile.Controls.Add(lblSuggestionCaption);
+        pnlSuggestionTile.Location = new Point(370, 88);
+        pnlSuggestionTile.Name = "pnlSuggestionTile";
+        pnlSuggestionTile.Size = new Size(318, 108);
+        pnlSuggestionTile.TabIndex = 4;
         //
-        // dgvCategories
+        // lblSuggestionCaption
         //
-        dgvCategories.AllowUserToAddRows = false;
-        dgvCategories.AllowUserToDeleteRows = false;
-        dgvCategories.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        dgvCategories.BackgroundColor = Color.White;
-        dgvCategories.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-        dgvCategories.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        dgvCategories.Location = new Point(12, 28);
-        dgvCategories.Size = new Size(460, 140);
-        dgvCategories.Name = "dgvCategories";
-        dgvCategories.ReadOnly = true;
-        dgvCategories.RowHeadersVisible = false;
-        dgvCategories.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        dgvCategories.TabIndex = 0;
-        dgvCategories.DataBindingComplete += dgvCategories_DataBindingComplete;
+        lblSuggestionCaption.AutoSize = true;
+        lblSuggestionCaption.Font = new Font("Segoe UI Semibold", 9F);
+        lblSuggestionCaption.ForeColor = Color.FromArgb(95, 107, 122);
+        lblSuggestionCaption.Location = new Point(20, 16);
+        lblSuggestionCaption.Name = "lblSuggestionCaption";
+        lblSuggestionCaption.TabIndex = 0;
+        lblSuggestionCaption.Text = "Suggestions  ·  MongoDB";
         //
-        // grpNewest
+        // lblSuggestionTotal
         //
-        grpNewest.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        grpNewest.Controls.Add(dgvNewest);
-        grpNewest.Location = new Point(28, 286);
-        grpNewest.Name = "grpNewest";
-        grpNewest.Size = new Size(800, 300);
-        grpNewest.TabIndex = 5;
-        grpNewest.TabStop = false;
-        grpNewest.Text = "Newest 5 suggestions";
+        lblSuggestionTotal.AutoSize = true;
+        lblSuggestionTotal.Font = new Font("Bahnschrift SemiBold", 30F);
+        lblSuggestionTotal.ForeColor = Color.FromArgb(28, 36, 48);
+        lblSuggestionTotal.Location = new Point(16, 40);
+        lblSuggestionTotal.Name = "lblSuggestionTotal";
+        lblSuggestionTotal.TabIndex = 1;
+        lblSuggestionTotal.Text = "...";
+        //
+        // pnlNewest
+        //
+        pnlNewest.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        pnlNewest.Controls.Add(dgvNewest);
+        pnlNewest.Controls.Add(lblNewestTitle);
+        pnlNewest.Location = new Point(32, 216);
+        pnlNewest.Name = "pnlNewest";
+        pnlNewest.Size = new Size(656, 334);
+        pnlNewest.TabIndex = 5;
+        //
+        // lblNewestTitle
+        //
+        lblNewestTitle.AutoSize = true;
+        lblNewestTitle.Font = new Font("Bahnschrift SemiBold", 12F);
+        lblNewestTitle.ForeColor = Color.FromArgb(28, 36, 48);
+        lblNewestTitle.Location = new Point(20, 18);
+        lblNewestTitle.Name = "lblNewestTitle";
+        lblNewestTitle.TabIndex = 0;
+        lblNewestTitle.Text = "Newest 5 suggestions";
         //
         // dgvNewest
         //
         dgvNewest.AllowUserToAddRows = false;
         dgvNewest.AllowUserToDeleteRows = false;
-        dgvNewest.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        dgvNewest.BackgroundColor = Color.White;
-        dgvNewest.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         dgvNewest.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        dgvNewest.Location = new Point(12, 28);
-        dgvNewest.Size = new Size(776, 260);
+        dgvNewest.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        dgvNewest.Location = new Point(1, 56);
         dgvNewest.Name = "dgvNewest";
         dgvNewest.ReadOnly = true;
         dgvNewest.RowHeadersVisible = false;
         dgvNewest.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        dgvNewest.TabIndex = 0;
+        dgvNewest.Size = new Size(654, 277);
+        dgvNewest.TabIndex = 1;
         dgvNewest.DataBindingComplete += dgvNewest_DataBindingComplete;
+        //
+        // pnlCategories
+        //
+        pnlCategories.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
+        pnlCategories.Controls.Add(dgvCategories);
+        pnlCategories.Controls.Add(lblCategoriesTitle);
+        pnlCategories.Location = new Point(708, 88);
+        pnlCategories.Name = "pnlCategories";
+        pnlCategories.Size = new Size(360, 492);
+        pnlCategories.TabIndex = 6;
+        //
+        // lblCategoriesTitle
+        //
+        lblCategoriesTitle.AutoSize = true;
+        lblCategoriesTitle.Font = new Font("Bahnschrift SemiBold", 12F);
+        lblCategoriesTitle.ForeColor = Color.FromArgb(28, 36, 48);
+        lblCategoriesTitle.Location = new Point(20, 18);
+        lblCategoriesTitle.Name = "lblCategoriesTitle";
+        lblCategoriesTitle.TabIndex = 0;
+        lblCategoriesTitle.Text = "Menu items per category";
+        //
+        // dgvCategories
+        //
+        dgvCategories.AllowUserToAddRows = false;
+        dgvCategories.AllowUserToDeleteRows = false;
+        dgvCategories.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        dgvCategories.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        dgvCategories.Location = new Point(1, 56);
+        dgvCategories.Name = "dgvCategories";
+        dgvCategories.ReadOnly = true;
+        dgvCategories.RowHeadersVisible = false;
+        dgvCategories.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        dgvCategories.Size = new Size(358, 435);
+        dgvCategories.TabIndex = 1;
+        dgvCategories.DataBindingComplete += dgvCategories_DataBindingComplete;
         //
         // lblStatus
         //
         lblStatus.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         lblStatus.AutoEllipsis = true;
-        lblStatus.ForeColor = Color.DimGray;
-        lblStatus.Location = new Point(28, 600);
+        lblStatus.ForeColor = Color.FromArgb(95, 107, 122);
+        lblStatus.Location = new Point(32, 560);
         lblStatus.Name = "lblStatus";
-        lblStatus.Size = new Size(800, 20);
-        lblStatus.TabIndex = 6;
+        lblStatus.Size = new Size(656, 20);
+        lblStatus.TabIndex = 7;
         //
         // DashboardView
         //
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
+        BackColor = Color.FromArgb(236, 239, 243);
         Controls.Add(lblStatus);
-        Controls.Add(grpNewest);
-        Controls.Add(grpCategories);
-        Controls.Add(grpTotals);
+        Controls.Add(pnlCategories);
+        Controls.Add(pnlNewest);
+        Controls.Add(pnlSuggestionTile);
+        Controls.Add(pnlMenuTile);
         Controls.Add(btnRefresh);
-        Controls.Add(lblSubtitle);
         Controls.Add(lblTitle);
+        Controls.Add(lblSubtitle);
         Name = "DashboardView";
-        Size = new Size(860, 640);
+        Size = new Size(1100, 604);
         Load += DashboardView_Load;
-        grpTotals.ResumeLayout(false);
-        grpTotals.PerformLayout();
-        grpCategories.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)dgvCategories).EndInit();
-        grpNewest.ResumeLayout(false);
+        pnlMenuTile.ResumeLayout(false);
+        pnlMenuTile.PerformLayout();
+        pnlSuggestionTile.ResumeLayout(false);
+        pnlSuggestionTile.PerformLayout();
+        pnlNewest.ResumeLayout(false);
+        pnlNewest.PerformLayout();
         ((System.ComponentModel.ISupportInitialize)dgvNewest).EndInit();
+        pnlCategories.ResumeLayout(false);
+        pnlCategories.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)dgvCategories).EndInit();
         ResumeLayout(false);
         PerformLayout();
     }
@@ -203,12 +255,17 @@ partial class DashboardView
     private Label lblTitle;
     private Label lblSubtitle;
     private Button btnRefresh;
-    private GroupBox grpTotals;
+    private Card pnlMenuTile;
+    private Label lblMenuCaption;
     private Label lblMenuTotal;
+    private Card pnlSuggestionTile;
+    private Label lblSuggestionCaption;
     private Label lblSuggestionTotal;
-    private GroupBox grpCategories;
-    private DataGridView dgvCategories;
-    private GroupBox grpNewest;
+    private Card pnlNewest;
+    private Label lblNewestTitle;
     private DataGridView dgvNewest;
+    private Card pnlCategories;
+    private Label lblCategoriesTitle;
+    private DataGridView dgvCategories;
     private Label lblStatus;
 }

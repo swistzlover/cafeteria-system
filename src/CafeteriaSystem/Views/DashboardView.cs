@@ -8,6 +8,18 @@ public partial class DashboardView : UserControl
     public DashboardView()
     {
         InitializeComponent();
+        Theme.Secondary(btnRefresh);
+        Theme.Grid(dgvNewest);
+        Theme.Grid(dgvCategories);
+
+        // The two count tiles split the width of the card below them, at any window size.
+        pnlNewest.SizeChanged += (_, _) =>
+        {
+            var width = (pnlNewest.Width - 20) / 2;
+            pnlMenuTile.Width = width;
+            pnlSuggestionTile.Left = pnlMenuTile.Right + 20;
+            pnlSuggestionTile.Width = pnlNewest.Right - pnlSuggestionTile.Left;
+        };
     }
 
     private async void DashboardView_Load(object sender, EventArgs e) => await RefreshDataAsync();
@@ -15,12 +27,12 @@ public partial class DashboardView : UserControl
     private async void btnRefresh_Click(object sender, EventArgs e) => await RefreshDataAsync();
 
     // FR-013. Called on first load, by the Refresh button, and by MainForm each time the
-    // Dashboard is opened from the sidebar. The two databases are read separately, so if
+    // Dashboard is opened from the top bar. The two databases are read separately, so if
     // one fails the other still shows its data.
     public async Task RefreshDataAsync()
     {
         btnRefresh.Enabled = false;
-        lblStatus.ForeColor = Color.DimGray;
+        lblStatus.ForeColor = Theme.Muted;
         lblStatus.Text = "Loading...";
 
         // Both reads run off the UI thread, at the same time, so the window does not freeze.
@@ -31,13 +43,12 @@ public partial class DashboardView : UserControl
         try
         {
             var sql = await sqlRead;
-            lblMenuTotal.Text = $"Menu items: {sql.Total}";
+            ShowTotal(lblMenuTotal, sql.Total);
             dgvCategories.DataSource = sql.PerCategory;
         }
         catch (Exception ex)
         {
-            // "Unavailable", not 0, so a broken connection is never mistaken for an empty table.
-            lblMenuTotal.Text = "Menu items: Unavailable";
+            ShowTotal(lblMenuTotal, null);
             dgvCategories.DataSource = null;
             errors.Add("SQL Server: " + ex.Message);
         }
@@ -45,12 +56,12 @@ public partial class DashboardView : UserControl
         try
         {
             var mongo = await mongoRead;
-            lblSuggestionTotal.Text = $"Suggestions: {mongo.Total}";
+            ShowTotal(lblSuggestionTotal, mongo.Total);
             dgvNewest.DataSource = mongo.Newest.Select(s => s.ToRow()).ToList();
         }
         catch (Exception ex)
         {
-            lblSuggestionTotal.Text = "Suggestions: Unavailable";
+            ShowTotal(lblSuggestionTotal, null);
             dgvNewest.DataSource = null;
             errors.Add("MongoDB: " + ex.Message);
         }
@@ -61,10 +72,19 @@ public partial class DashboardView : UserControl
         }
         else
         {
-            lblStatus.ForeColor = Color.Firebrick;
+            lblStatus.ForeColor = Theme.Danger;
             lblStatus.Text = string.Join("   |   ", errors);
         }
         btnRefresh.Enabled = true;
+    }
+
+    // Each tile's caption says what is counted ("Menu items", "Suggestions"); the big label shows the number.
+    // null means the database could not be read: "Unavailable" in red, never 0, so a broken
+    // connection is never mistaken for an empty table.
+    private static void ShowTotal(Label total, long? count)
+    {
+        total.Text = count?.ToString() ?? "Unavailable";
+        total.ForeColor = count is null ? Theme.Danger : Theme.Ink;
     }
 
     // The preview only needs subject, message, rating and date.
@@ -73,9 +93,13 @@ public partial class DashboardView : UserControl
         foreach (var name in new[] { "Id", "Tags", "MealTime" })
             if (dgvNewest.Columns[name] is { } column)
                 column.Visible = false;
+        Theme.FitToContent(dgvNewest, "Rating", "Added");
         dgvNewest.ClearSelection();
     }
 
-    private void dgvCategories_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e) =>
+    private void dgvCategories_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+    {
+        Theme.DigitsColumn(dgvCategories, "Items");
         dgvCategories.ClearSelection();
+    }
 }

@@ -2,11 +2,11 @@ using CafeteriaSystem.Views;
 
 namespace CafeteriaSystem;
 
-// The main window: a sidebar on the left, and one screen (view) at a time on the right.
+// The main window: a top bar with one tab per screen, and one screen (view) at a time below it.
 public partial class MainForm : Form
 {
-    private static readonly Color SidebarColor = Color.FromArgb(38, 50, 56);
-    private static readonly Color ActiveColor = Color.FromArgb(46, 125, 50);
+    private static readonly Color TabText = Color.FromArgb(200, 208, 220);
+    private static readonly Color TabHover = Color.FromArgb(44, 54, 70);
 
     // Each screen is created once and reused, so text typed into a screen
     // is still there when you come back to it.
@@ -52,7 +52,18 @@ public partial class MainForm : Form
             pnlContent.Controls.Add(view);
         }
 
+        // The active tab is drawn as a mustard tag; the others stay plain text on the dark bar.
         foreach (var button in new[] { btnDashboard, btnMenu, btnSuggestions })
-            button.BackColor = button == activeButton ? ActiveColor : SidebarColor;
+        {
+            var active = button == activeButton;
+            button.BackColor = active ? Theme.Mustard : Theme.Board;
+            button.ForeColor = active ? Theme.Ink : TabText;
+            // Border drawn in the fill color: a flat button outlines itself once it has been clicked.
+            button.FlatAppearance.BorderSize = 1;
+            button.FlatAppearance.BorderColor = button.BackColor;
+            button.FlatAppearance.MouseOverBackColor = active ? Theme.Mustard : TabHover;
+            button.FlatAppearance.MouseDownBackColor = active ? Theme.Mustard : TabHover;
+            button.Cursor = active ? Cursors.Default : Cursors.Hand;
+        }
     }
 }

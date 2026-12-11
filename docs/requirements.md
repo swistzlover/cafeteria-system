@@ -46,8 +46,8 @@ The two databases are independent. A suggestion does not reference a menu item.
 | FR-010 | Dashboard: show the total number of suggestions from MongoDB. | The number matches `countDocuments({})`, not the number of preview rows. An empty collection shows 0. A failed connection shows "Unavailable", not 0. |
 | FR-011 | Dashboard: show the number of menu items in each category. | Every category is listed, including one with 0 items (Desserts in the sample data). Counts match a `LEFT JOIN ... GROUP BY` query. |
 | FR-012 | Dashboard: show the 5 newest suggestions. | Shows at most 5 suggestions (fewer if fewer exist), newest first by `createdAt`, read-only. The limit is applied in the database query. |
-| FR-013 | Dashboard: refresh the information. | The Refresh button re-reads both databases. Opening the Dashboard from the sidebar also re-reads them, so changes made in the other screens appear. If one database fails, the other still shows its data. |
-| FR-014 | Navigation: move between screens and exit. | The Dashboard opens first. The sidebar shows one screen at a time and highlights the active one. Text typed in a screen is kept when switching away and back. Exit, or the window's X button, asks for confirmation. No keeps the app open, Yes closes it. |
+| FR-013 | Dashboard: refresh the information. | The Refresh button re-reads both databases. Opening the Dashboard from the top bar also re-reads them, so changes made in the other screens appear. If one database fails, the other still shows its data. |
+| FR-014 | Navigation: move between screens and exit. | The Dashboard opens first. The top bar shows one screen at a time and highlights the active tab. Text typed in a screen is kept when switching away and back. Exit, or the window's X button, asks for confirmation. No keeps the app open, Yes closes it. |
 
 ## Planned tests (23)
 

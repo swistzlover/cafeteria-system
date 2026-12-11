@@ -13,6 +13,12 @@ public partial class SuggestionsView : UserControl
     public SuggestionsView()
     {
         InitializeComponent();
+        Theme.Primary(btnAdd);
+        Theme.Secondary(btnUpdate);
+        Theme.Destructive(btnDelete);
+        Theme.Secondary(btnClear);
+        Theme.Secondary(btnView);
+        Theme.Grid(dgvSuggestions);
     }
 
     private void SuggestionsView_Load(object sender, EventArgs e)
@@ -99,8 +105,12 @@ public partial class SuggestionsView : UserControl
         ShowInfo($"Selected {selected.Id}. Edit and click Update, or click Delete.");
     }
 
-    private void dgvSuggestions_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e) =>
+    private void dgvSuggestions_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+    {
+        Theme.DigitsColumn(dgvSuggestions, "Id");
+        Theme.FitToContent(dgvSuggestions, "Id", "Rating", "MealTime", "Added");
         dgvSuggestions.ClearSelection();
+    }
 
     // Runs one write, then reloads the grid so it shows what is really stored.
     // write returns true on success, false if the document was already gone.
@@ -195,13 +205,13 @@ public partial class SuggestionsView : UserControl
 
     private void ShowInfo(string message)
     {
-        lblStatus.ForeColor = Color.DimGray;
+        lblStatus.ForeColor = Theme.Muted;
         lblStatus.Text = message;
     }
 
     private void ShowError(string message)
     {
-        lblStatus.ForeColor = Color.Firebrick;
+        lblStatus.ForeColor = Theme.Danger;
         lblStatus.Text = message;
     }
 }

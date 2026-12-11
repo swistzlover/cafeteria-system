@@ -13,6 +13,12 @@ public partial class MenuView : UserControl
     public MenuView()
     {
         InitializeComponent();
+        Theme.Primary(btnAdd);
+        Theme.Secondary(btnUpdate);
+        Theme.Destructive(btnDelete);
+        Theme.Secondary(btnClear);
+        Theme.Secondary(btnView);
+        Theme.Grid(dgvMenuItems);
     }
 
     private void MenuView_Load(object sender, EventArgs e)
@@ -86,8 +92,9 @@ public partial class MenuView : UserControl
     private void dgvMenuItems_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
     {
         dgvMenuItems.ClearSelection();
-        if (dgvMenuItems.Columns["Price"] is { } priceColumn)
-            priceColumn.DefaultCellStyle.Format = "N2";
+        Theme.DigitsColumn(dgvMenuItems, "MenuItemId");
+        Theme.DigitsColumn(dgvMenuItems, "Price", "N2");
+        Theme.FitToContent(dgvMenuItems, "MenuItemId", "Price");
     }
 
     // Runs one write, then reloads the grid so it shows what is really stored.
@@ -194,13 +201,13 @@ public partial class MenuView : UserControl
 
     private void ShowInfo(string message)
     {
-        lblStatus.ForeColor = Color.DimGray;
+        lblStatus.ForeColor = Theme.Muted;
         lblStatus.Text = message;
     }
 
     private void ShowError(string message)
     {
-        lblStatus.ForeColor = Color.Firebrick;
+        lblStatus.ForeColor = Theme.Danger;
         lblStatus.Text = message;
     }
 }
